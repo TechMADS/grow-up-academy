@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grow Up Academy | 95% Placement Record</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ============================================================
+   RESET & VARIABLES
+   ============================================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --yellow: #FFD700;
+  --gold:   #F59E0B;
+  --black:  #0A0A0A;
+  --white:  #FFFFFF;
+  --navy:   #0f0c29;
+  --dark:   #1a1a2e;
+  --light:  #F8F9FA;
+  --border: #E5E7EB;
+  --slate:  #64748B;
+  --success:#10B981;
+  --r-sm:   12px;
+  --r-md:   20px;
+  --r-lg:   28px;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--black);
+  background: var(--white);
+  overflow-x: hidden;
+  /* NEVER let body scroll horizontally */
+  max-width: 100vw;
+}
+img { max-width: 100%; display: block; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 6px; }
+::selection { background: var(--yellow); color: var(--black); }
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+.loading-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg, var(--black), #1a1a2e);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity .5s ease, visibility .5s ease;
+}
+.loading-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+.loading-logo {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--yellow), var(--gold));
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; font-weight: 900; color: var(--black);
+  margin-bottom: 1.25rem;
+  animation: ldPulse 1.4s ease-in-out infinite;
+}
+@keyframes ldPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+.loading-title {
+  font-size: 1.4rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--yellow), var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.loading-sub { font-size: .85rem; color: rgba(255,255,255,.6); margin-top: .5rem; }
+
+/* ============================================================
+   NAVBAR — FIXED, FULL WIDTH, NO OVERFLOW
+   ============================================================ */
+.navbar {
+  position: sticky; top: 0; z-index: 900;
+  width: 100%; /* never exceed viewport */
+  background: rgba(10,10,26,.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,215,0,.2);
+}
+.nav-inner {
+  max-width: 1440px; margin: 0 auto;
+  padding: .8rem 1.25rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+/* Logo */
+.logo { display: flex; align-items: center; gap: .65rem; text-decoration: none; }
+.logo-box {
+  width: 42px; height: 42px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--yellow), var(--gold));
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; font-weight: 900; color: var(--black);
+}
+.logo-name { font-size: 1.1rem; font-weight: 800; color: var(--white); line-height: 1.15; }
+.logo-name small { display: block; font-size: .6rem; font-weight: 400; color: rgba(255,215,0,.75); letter-spacing: .4px; }
+
+/* Desktop links */
+.nav-links { display: flex; gap: .3rem; align-items: center; }
+.nav-btn {
+  background: none; border: none; cursor: pointer;
+  font-family: 'Poppins', sans-serif; font-size: .83rem; font-weight: 500;
+  color: rgba(255,255,255,.82); white-space: nowrap;
+  padding: .5rem .95rem; border-radius: 50px;
+  display: flex; align-items: center; gap: .4rem;
+  transition: background .22s, color .22s;
+}
+.nav-btn:hover { background: rgba(255,215,0,.14); color: var(--yellow); }
+.nav-btn.active { background: linear-gradient(135deg,var(--yellow),var(--gold)); color: var(--black); font-weight: 700; }
+
+/* Hamburger button — hidden on desktop */
+.ham-btn {
+  display: none;
+  flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  width: 38px; height: 38px; padding: 4px;
+  background: none; border: none; cursor: pointer; z-index: 1100;
+}
+.ham-btn span {
+  width: 24px; height: 2.5px;
+  background: var(--yellow); border-radius: 2px;
+  transition: transform .3s, opacity .3s;
+  transform-origin: center;
+}
+.ham-btn.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+.ham-btn.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.ham-btn.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+/* Mobile drawer — slides in from RIGHT, sits ABOVE page content */
+.mob-drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 260px;
+  background: rgba(6,6,20,.98);
+  backdrop-filter: blur(18px);
+  z-index: 1050;
+  padding: 5.5rem 1.25rem 2rem;
+  display: flex; flex-direction: column; gap: .4rem;
+  transform: translateX(100%);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+  border-left: 1px solid rgba(255,215,0,.12);
+  /* hidden by default on ALL screen sizes */
+}
+.mob-drawer.open { transform: translateX(0); }
+
+.mob-drawer .nav-btn {
+  font-size: .98rem; padding: .9rem 1rem; width: 100%;
+  justify-content: flex-start; border-radius: var(--r-sm);
+}
+
+/* Dark scrim behind drawer */
+.nav-scrim {
+  position: fixed; inset: 0; z-index: 1040;
+  background: rgba(0,0,0,.6);
+  opacity: 0; visibility: hidden;
+  transition: opacity .3s, visibility .3s;
+}
+.nav-scrim.show { opacity: 1; visibility: visible; }
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+.page { display: none; animation: pgUp .45s ease; }
+.page.active { display: block; }
+@keyframes pgUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+.hero {
+  background: linear-gradient(135deg, var(--black) 0%, #1a1a2e 55%, #16213e 100%);
+  color: var(--white);
+  padding: 3.5rem 1.25rem 4rem;
+  position: relative; overflow: hidden;
+  min-height: 88vh; display: flex; align-items: center;
+}
+/* Decorative glows */
+.hero::before {
+  content: ''; position: absolute;
+  top: -30%; right: -15%; width: 520px; height: 520px;
+  background: radial-gradient(circle, rgba(255,215,0,.13) 0%, transparent 65%);
+  border-radius: 50%; pointer-events: none;
+  animation: gp 9s ease-in-out infinite;
+}
+.hero::after {
+  content: ''; position: absolute;
+  bottom: -25%; left: -10%; width: 380px; height: 380px;
+  background: radial-gradient(circle, rgba(99,102,241,.1) 0%, transparent 65%);
+  border-radius: 50%; pointer-events: none;
+  animation: gp 13s ease-in-out infinite reverse;
+}
+@keyframes gp { 0%,100%{transform:scale(1);opacity:.5} 50%{transform:scale(1.15);opacity:.9} }
+
+.hero-inner {
+  max-width: 1440px; margin: 0 auto; width: 100%;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+  align-items: center; position: relative; z-index: 1;
+}
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: rgba(255,215,0,.1); border: 1px solid rgba(255,215,0,.28);
+  color: var(--yellow); padding: .3rem .9rem; border-radius: 50px;
+  font-size: .75rem; font-weight: 600; margin-bottom: 1.1rem;
+}
+.hero-text h1 { font-size: 3rem; font-weight: 900; line-height: 1.18; margin-bottom: 1rem; }
+.hero-text h1 .hl { color: var(--yellow); }
+.hero-text p { font-size: 1rem; color: rgba(255,255,255,.73); line-height: 1.7; margin-bottom: 1.75rem; max-width: 440px; }
+
+.hero-btns { display: flex; gap: .85rem; flex-wrap: wrap; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--yellow), var(--gold));
+  color: var(--black); border: none;
+  padding: .8rem 1.75rem; border-radius: 50px;
+  font-family: 'Poppins', sans-serif; font-size: .95rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: .45rem;
+  transition: transform .25s, box-shadow .25s;
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(255,215,0,.42); }
+
+.btn-outline {
+  background: none; border: 2px solid rgba(255,215,0,.38); color: var(--white);
+  padding: .78rem 1.7rem; border-radius: 50px;
+  font-family: 'Poppins', sans-serif; font-size: .95rem; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; gap: .45rem;
+  transition: border-color .25s, color .25s, transform .25s;
+}
+.btn-outline:hover { border-color: var(--yellow); color: var(--yellow); transform: translateY(-3px); }
+
+/* Hero image */
+.hero-img-wrap {
+  border-radius: var(--r-lg); height: 420px; overflow: hidden;
+  box-shadow: 0 28px 60px rgba(0,0,0,.55); position: relative;
+}
+.hero-slide { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(.82); transition: opacity .8s; }
+.hero-pills {
+  position: absolute; bottom: 1rem; left: 1rem; right: 1rem;
+  display: flex; gap: .6rem; flex-wrap: wrap;
+}
+.hero-pill {
+  background: rgba(0,0,0,.55); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,215,0,.28); color: var(--white);
+  padding: .3rem .75rem; border-radius: 50px; font-size: .73rem; font-weight: 600;
+}
+
+/* ============================================================
+   STATS BAR
+   ============================================================ */
+.stats-bar { background: var(--white); border-bottom: 1px solid var(--border); padding: 2rem 1.25rem; }
+.stats-bar-inner {
+  max-width: 1440px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+}
+.stat-cell {
+  text-align: center; padding: 1rem .75rem;
+  border-left: 3px solid var(--yellow);
+}
+.stat-cell h3 {
+  font-size: 2.2rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--black), var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  line-height: 1;
+}
+.stat-cell p { font-size: .82rem; color: var(--slate); font-weight: 500; margin-top: .35rem; }
+
+/* ============================================================
+   SHARED SECTION HELPERS
+   ============================================================ */
+.section { padding: 4.5rem 1.25rem; }
+.wrap    { max-width: 1440px; margin: 0 auto; }
+.sec-head { margin-bottom: 2.25rem; }
+.sec-head h2 { font-size: 2.2rem; font-weight: 900; line-height: 1.2; }
+.sec-head .bar { width: 60px; height: 3px; background: linear-gradient(90deg,var(--yellow),var(--gold)); border-radius: 2px; margin-top: .55rem; }
+.sec-head p { color: var(--slate); font-size: .9rem; margin-top: .65rem; line-height: 1.6; max-width: 520px; }
+.sec-head.center { text-align: center; }
+.sec-head.center .bar { margin-left: auto; margin-right: auto; }
+.sec-head.center p { margin-left: auto; margin-right: auto; }
+
+.bg-light { background: var(--light); }
+.bg-dark  { background: linear-gradient(135deg, var(--navy), #302b63); color: var(--white); }
+.bg-dark .sec-head h2 { color: var(--white); }
+
+/* ============================================================
+   SEARCH + FILTER CHIPS
+   ============================================================ */
+.search-row { display: flex; gap: .85rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.search-field { flex: 1; min-width: 200px; position: relative; }
+.search-field i { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--slate); font-size: .85rem; }
+.search-field input {
+  width: 100%; padding: .75rem .9rem .75rem 2.5rem;
+  border: 2px solid var(--border); border-radius: var(--r-sm);
+  font-family: 'Poppins', sans-serif; font-size: .9rem; transition: border-color .25s;
+}
+.search-field input:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255,215,0,.14); }
+
+.chips { display: flex; gap: .55rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+.chip {
+  padding: .45rem 1.1rem; border: 2px solid var(--border); border-radius: 50px;
+  background: var(--white); color: var(--black);
+  font-family: 'Poppins', sans-serif; font-size: .78rem; font-weight: 600;
+  cursor: pointer; transition: all .22s;
+}
+.chip.active, .chip:hover { background: linear-gradient(135deg,var(--yellow),var(--gold)); border-color: transparent; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,215,0,.28); }
+
+/* ============================================================
+   COURSE CARDS GRID
+   ============================================================ */
+.courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px,1fr)); gap: 1.5rem; }
+
+.course-card {
+  background: var(--white); border-radius: var(--r-md);
+  border: 1px solid var(--border); overflow: hidden;
+  box-shadow: 0 6px 22px rgba(0,0,0,.07);
+  transition: transform .32s cubic-bezier(.175,.885,.32,1.275), box-shadow .32s;
+}
+.course-card:hover { transform: translateY(-9px); box-shadow: 0 20px 44px rgba(0,0,0,.13); border-color: rgba(255,215,0,.3); }
+
+.c-thumb { height: 185px; position: relative; overflow: hidden; }
+.c-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s; }
+.course-card:hover .c-thumb img { transform: scale(1.06); }
+.badge-seats { position: absolute; top: .6rem; right: .6rem; background: rgba(0,0,0,.8); color: var(--yellow); padding: .25rem .65rem; border-radius: 50px; font-size: .68rem; font-weight: 700; }
+.badge-cat   { position: absolute; bottom: .6rem; left: .6rem; background: linear-gradient(135deg,var(--yellow),var(--gold)); color: var(--black); padding: .22rem .65rem; border-radius: 50px; font-size: .66rem; font-weight: 700; }
+
+.c-body { padding: 1.1rem; }
+.c-body h3 { font-size: 1rem; font-weight: 800; line-height: 1.35; margin-bottom: .4rem; }
+.c-meta { display: flex; flex-wrap: wrap; gap: .4rem .75rem; font-size: .76rem; color: var(--slate); margin-bottom: .55rem; }
+.c-meta i { color: var(--gold); margin-right: .2rem; }
+
+.stars-row { display: flex; align-items: center; gap: .4rem; margin-bottom: .75rem; }
+.stars { color: var(--gold); font-size: .8rem; }
+.rev-cnt { font-size: .72rem; color: var(--slate); }
+
+.prog-wrap { margin-bottom: .85rem; }
+.prog-lbl { display: flex; justify-content: space-between; font-size: .7rem; color: var(--slate); margin-bottom: .25rem; }
+.prog-bar { height: 5px; background: #eee; border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg,var(--yellow),var(--gold)); }
+
+.c-footer { display: flex; justify-content: space-between; align-items: center; padding-top: .8rem; border-top: 1px solid #f0f0f0; gap: .5rem; }
+.c-price { font-size: 1.3rem; font-weight: 900; background: linear-gradient(135deg,var(--black),var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn-enroll {
+  background: linear-gradient(135deg,var(--yellow),var(--gold)); color: var(--black);
+  border: none; padding: .5rem 1rem; border-radius: 10px;
+  font-family: 'Poppins', sans-serif; font-size: .78rem; font-weight: 700;
+  cursor: pointer; transition: transform .22s, box-shadow .22s; white-space: nowrap;
+}
+.btn-enroll:hover { transform: scale(1.04); box-shadow: 0 5px 14px rgba(255,215,0,.38); }
+
+/* ============================================================
+   PLACEMENTS HERO
+   ============================================================ */
+.placement-hero {
+  min-height: 86vh; padding: 4rem 1.25rem;
+  background: linear-gradient(135deg, var(--black), #1a1a2e, #16213e);
+  display: flex; align-items: center; position: relative; overflow: hidden;
+}
+.pcanvas { position: absolute; inset: 0; pointer-events: none; }
+.pl-inner {
+  max-width: 1440px; margin: 0 auto; width: 100%;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+  position: relative; z-index: 2;
+}
+.pl-text h1 {
+  font-size: 2.8rem; font-weight: 900; line-height: 1.2; margin-bottom: 1rem;
+  background: linear-gradient(135deg,#fff 30%,var(--yellow) 70%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.pl-text p { color: rgba(255,255,255,.72); font-size: .95rem; line-height: 1.7; margin-bottom: 1.25rem; }
+.pl-badges { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.4rem; }
+.pl-badge { background: rgba(255,255,255,.08); border: 1px solid rgba(255,215,0,.28); color: var(--white); padding: .35rem .85rem; border-radius: 50px; font-size: .78rem; font-weight: 600; }
+
+.stat-dash {
+  background: rgba(255,255,255,.04); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,215,0,.16); border-radius: var(--r-lg); padding: 1.5rem;
+}
+.stat-row { display: flex; justify-content: space-between; align-items: center; padding: .65rem 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.stat-row:last-child { border: none; }
+.stat-row span:first-child { color: rgba(255,255,255,.68); font-size: .88rem; }
+.stat-val { font-size: 1.4rem; font-weight: 800; color: var(--yellow); }
+
+/* Ticker */
+.ticker-wrap { background: var(--black); overflow: hidden; white-space: nowrap; padding: .65rem 0; border-bottom: 1px solid rgba(255,215,0,.25); }
+.ticker { display: inline-block; animation: tickAnim 28s linear infinite; color: var(--yellow); font-size: .84rem; font-weight: 600; }
+@keyframes tickAnim { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* Companies strip */
+.co-strip { display: flex; gap: 1.25rem; overflow-x: auto; padding: 1.25rem 0; scrollbar-width: thin; scrollbar-color: var(--yellow) transparent; }
+.co-strip::-webkit-scrollbar { height: 4px; }
+.co-card { min-width: 150px; flex-shrink: 0; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.06); padding: 1.1rem; border-radius: var(--r-md); text-align: center; transition: all .25s; cursor: pointer; }
+.co-card:hover { background: rgba(255,215,0,.18); border-color: rgba(255,215,0,.35); transform: translateY(-4px); }
+.co-card .ico { font-size: 1.8rem; margin-bottom: .4rem; }
+.co-card h4 { color: var(--white); font-size: .82rem; font-weight: 600; }
+
+/* Key stats grid */
+.kstats { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.4rem; margin-top: 2rem; }
+.kstat-card { background: var(--white); padding: 1.75rem 1.25rem; border-radius: var(--r-md); text-align: center; border: 1px solid var(--border); box-shadow: 0 6px 22px rgba(0,0,0,.06); transition: all .28s; }
+.kstat-card:hover { transform: translateY(-7px); box-shadow: 0 18px 40px rgba(0,0,0,.1); border-color: rgba(255,215,0,.28); }
+.kstat-ico { font-size: 2.2rem; margin-bottom: .6rem; }
+.kstat-num { font-size: 2.2rem; font-weight: 900; color: var(--yellow); }
+.kstat-lbl { font-size: .82rem; color: var(--slate); margin-top: .25rem; }
+
+/* Stories */
+.stories-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: 1.5rem; }
+.story-card { background: var(--white); border-radius: var(--r-md); overflow: hidden; box-shadow: 0 8px 26px rgba(0,0,0,.1); transition: all .35s cubic-bezier(.175,.885,.32,1.275); cursor: pointer; }
+.story-card:hover { transform: translateY(-10px); box-shadow: 0 24px 50px rgba(0,0,0,.18); }
+.story-img { height: 225px; background-size: cover; background-position: center top; position: relative; }
+.story-pkg { position: absolute; top: .65rem; right: .65rem; background: var(--success); color: var(--white); padding: .28rem .75rem; border-radius: 50px; font-weight: 700; font-size: .74rem; }
+.story-body { padding: 1.1rem; }
+.story-name { font-size: 1.05rem; font-weight: 800; margin-bottom: .2rem; }
+.story-role { color: var(--gold); font-weight: 600; font-size: .84rem; margin-bottom: .65rem; }
+.story-quote { color: var(--slate); font-style: italic; font-size: .82rem; line-height: 1.6; }
+
+/* Timeline */
+.timeline { max-width: 720px; margin: 0 auto; position: relative; }
+.timeline::before { content:''; position: absolute; left: 27px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg,var(--yellow),var(--gold)); }
+.tl-step { display: flex; gap: 1.5rem; margin-bottom: 2.25rem; }
+.tl-num { width: 54px; height: 54px; flex-shrink: 0; background: linear-gradient(135deg,var(--yellow),var(--gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: var(--black); z-index: 1; }
+.tl-body { flex: 1; background: var(--white); padding: 1.1rem; border-radius: var(--r-md); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.tl-body h3 { font-size: .95rem; font-weight: 700; margin-bottom: .35rem; }
+.tl-body p  { color: var(--slate); font-size: .84rem; line-height: 1.6; }
+
+/* Salary chart */
+.salary-sec { background: var(--black); padding: 4.5rem 1.25rem; color: var(--white); }
+.chart-bars { display: flex; align-items: flex-end; gap: 1.25rem; justify-content: center; flex-wrap: wrap; margin-top: 2.5rem; }
+.bar-item { flex: 1; min-width: 70px; max-width: 110px; text-align: center; }
+.bar-fill { background: linear-gradient(180deg,var(--yellow),var(--gold)); border-radius: 8px 8px 0 0; min-width: 44px; margin: 0 auto; }
+.bar-lbl { margin-top: .65rem; font-size: .74rem; font-weight: 600; color: rgba(255,255,255,.82); line-height: 1.4; }
+.bar-amt { color: var(--yellow); font-size: .82rem; font-weight: 700; }
+
+/* Partners grid */
+.partners-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(120px,1fr)); gap: 1rem; margin-top: 1.5rem; }
+.partner-card { background: var(--white); padding: 1.1rem .9rem; text-align: center; border-radius: var(--r-md); border: 2px solid var(--border); transition: all .25s; cursor: pointer; }
+.partner-card:hover { border-color: var(--yellow); box-shadow: 0 8px 22px rgba(255,215,0,.16); transform: translateY(-4px); }
+.partner-card .p-ico { font-size: 1.6rem; margin-bottom: .4rem; }
+.partner-card h4 { font-size: .74rem; font-weight: 700; }
+
+/* Testimonials */
+.testi-slider { position: relative; overflow: hidden; margin-top: 2rem; }
+.testi-track { display: flex; transition: transform .5s ease; }
+.testi-card { min-width: 100%; background: var(--white); border-radius: var(--r-lg); padding: 2.25rem 1.75rem; text-align: center; box-shadow: 0 8px 28px rgba(0,0,0,.08); }
+.testi-card .ava { font-size: 3rem; margin-bottom: .65rem; }
+.testi-card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: .15rem; }
+.testi-card .ct { color: var(--gold); font-size: .82rem; font-weight: 600; margin-bottom: .9rem; }
+.testi-card .qt { color: var(--slate); font-style: italic; line-height: 1.7; max-width: 520px; margin: 0 auto; font-size: .9rem; }
+.testi-card .st { color: var(--gold); font-size: 1.1rem; margin-top: .85rem; }
+.testi-btn { position: absolute; top: 50%; transform: translateY(-50%); background: linear-gradient(135deg,var(--yellow),var(--gold)); border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: .95rem; color: var(--black); transition: all .25s; }
+.testi-btn:hover { transform: translateY(-50%) scale(1.1); }
+.testi-btn.prev { left: 0; }
+.testi-btn.next { right: 0; }
+
+/* CTA Banner */
+.cta-banner { background: linear-gradient(135deg,var(--yellow),var(--gold)); padding: 3.5rem 1.25rem; text-align: center; border-radius: var(--r-lg); margin: 0 1.25rem 3rem; }
+.cta-banner h2 { font-size: 2rem; font-weight: 900; color: var(--black); margin-bottom: .6rem; }
+.cta-banner p  { color: rgba(0,0,0,.7); margin-bottom: 1.4rem; font-size: .95rem; }
+.btn-dark { background: var(--black); color: var(--yellow); padding: .85rem 2rem; border: none; border-radius: 50px; font-family: 'Poppins',sans-serif; font-size: .95rem; font-weight: 700; cursor: pointer; transition: all .25s; }
+.btn-dark:hover { background: #1a1a2e; transform: scale(1.05); }
+
+/* ============================================================
+   GALLERY
+   ============================================================ */
+.gallery-hero { background: linear-gradient(135deg,#0f0c29,#302b63,#24243e); padding: 4.5rem 1.25rem; text-align: center; color: var(--white); position: relative; overflow: hidden; }
+.gallery-hero::before { content:''; position: absolute; inset: -50%; background: radial-gradient(circle,rgba(255,215,0,.12) 0%,transparent 65%); animation: rotBg 42s linear infinite; }
+@keyframes rotBg { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.gallery-hero h1 { font-size: 2.8rem; font-weight: 900; position: relative; z-index: 1; margin-bottom: .6rem; }
+.gallery-hero p  { color: rgba(255,255,255,.72); position: relative; z-index: 1; }
+.gal-stats { display: flex; justify-content: center; gap: 1.5rem; margin-top: 2rem; flex-wrap: wrap; position: relative; z-index: 1; }
+.gal-stat { background: rgba(255,255,255,.08); border: 1px solid rgba(255,215,0,.22); padding: .75rem 1.5rem; border-radius: 50px; text-align: center; }
+.gal-stat h3 { font-size: 1.6rem; color: var(--yellow); font-weight: 800; }
+.gal-stat p  { font-size: .72rem; color: rgba(255,255,255,.72); margin-top: .1rem; }
+
+.gflt-row { display: flex; justify-content: center; gap: .65rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
+.gflt-btn { padding: .55rem 1.3rem; border: 2px solid var(--border); border-radius: 50px; background: var(--white); color: var(--black); font-family: 'Poppins',sans-serif; font-size: .78rem; font-weight: 600; cursor: pointer; transition: all .22s; display: inline-flex; align-items: center; gap: .4rem; }
+.gflt-btn.active, .gflt-btn:hover { background: linear-gradient(135deg,var(--yellow),var(--gold)); border-color: transparent; transform: translateY(-2px); }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: 1.5rem; }
+.gal-card { position: relative; border-radius: var(--r-md); overflow: hidden; cursor: pointer; box-shadow: 0 10px 28px rgba(0,0,0,.1); transition: all .35s; }
+.gal-card:hover { transform: translateY(-9px) scale(1.02); box-shadow: 0 24px 50px rgba(0,0,0,.18); }
+.gal-img { height: 255px; background-size: cover; background-position: center; transition: transform .5s; }
+.gal-card:hover .gal-img { transform: scale(1.07); }
+.gal-overlay { position: absolute; bottom: -100%; left: 0; right: 0; background: linear-gradient(135deg,rgba(0,0,0,.93),rgba(0,0,0,.8)); padding: 1.2rem; transition: bottom .3s ease; color: var(--white); }
+.gal-card:hover .gal-overlay { bottom: 0; }
+.gal-overlay h3 { font-size: 1rem; margin-bottom: .3rem; }
+.gal-overlay p  { font-size: .8rem; opacity: .9; margin-bottom: .3rem; }
+.gal-overlay small { font-size: .7rem; color: var(--yellow); }
+
+/* Lightbox */
+.lightbox { display: none; position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,.96); backdrop-filter: blur(6px); align-items: center; justify-content: center; flex-direction: column; }
+.lightbox.show { display: flex; }
+.lb-img  { max-width: 86%; max-height: 72%; border-radius: var(--r-md); border: 2px solid var(--yellow); object-fit: contain; }
+.lb-cap  { color: var(--white); margin-top: .85rem; font-size: .86rem; text-align: center; background: rgba(0,0,0,.5); padding: .4rem 1rem; border-radius: 50px; }
+.lb-close { position: absolute; top: 1.2rem; right: 1.5rem; font-size: 1.8rem; color: var(--white); background: none; border: none; cursor: pointer; transition: all .25s; }
+.lb-close:hover { color: var(--yellow); transform: rotate(90deg); }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 1.75rem; color: var(--white); background: rgba(0,0,0,.45); border: none; padding: .55rem .85rem; border-radius: 50px; cursor: pointer; transition: all .25s; }
+.lb-nav:hover { background: var(--yellow); color: var(--black); }
+.lb-nav.prev { left: 1rem; }
+.lb-nav.next { right: 1rem; }
+
+/* ============================================================
+   ENROLLMENT MODAL
+   ============================================================ */
+.modal-bg { display: none; position: fixed; inset: 0; z-index: 3500; background: rgba(0,0,0,.87); backdrop-filter: blur(5px); align-items: center; justify-content: center; }
+.modal-bg.show { display: flex; }
+.modal-box { background: var(--white); border-radius: var(--r-lg); max-width: 520px; width: 92%; max-height: 92vh; overflow-y: auto; animation: modIn .3s; }
+@keyframes modIn { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
+.modal-head { background: linear-gradient(135deg,var(--yellow),var(--gold)); padding: 1.4rem 1.5rem; border-radius: var(--r-lg) var(--r-lg) 0 0; position: relative; }
+.modal-head h2 { color: var(--black); font-size: 1.3rem; display: flex; align-items: center; gap: .45rem; }
+.modal-close { position: absolute; top: .9rem; right: .9rem; background: rgba(0,0,0,.14); border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: .88rem; color: var(--black); display: flex; align-items: center; justify-content: center; }
+.modal-body { padding: 1.4rem; }
+.course-sum { background: linear-gradient(135deg,#667eea,#764ba2); padding: .9rem 1rem; border-radius: var(--r-sm); margin-bottom: 1.25rem; color: var(--white); display: flex; justify-content: space-between; align-items: center; font-size: .86rem; }
+.form-grp { margin-bottom: .9rem; }
+.form-grp label { display: block; font-weight: 600; font-size: .82rem; margin-bottom: .3rem; }
+.form-grp input, .form-grp select { width: 100%; padding: .7rem .9rem; border: 2px solid var(--border); border-radius: var(--r-sm); font-family: 'Poppins',sans-serif; font-size: .88rem; transition: border-color .25s; }
+.form-grp input:focus, .form-grp select:focus { outline: none; border-color: var(--yellow); }
+.pay-sum { background: var(--light); padding: .9rem 1rem; border-radius: var(--r-sm); margin: .9rem 0; }
+.pay-row { display: flex; justify-content: space-between; font-size: .84rem; margin-bottom: .4rem; }
+.pay-row.tot { border-top: 2px solid var(--border); padding-top: .4rem; font-weight: 800; }
+.btn-pay { width: 100%; background: linear-gradient(135deg,var(--yellow),var(--gold)); color: var(--black); padding: .8rem; border: none; border-radius: var(--r-sm); font-family: 'Poppins',sans-serif; font-size: .95rem; font-weight: 700; cursor: pointer; transition: all .25s; }
+.btn-pay:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,215,0,.38); }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.db-page { background: var(--light); padding: 2rem 1.25rem; min-height: calc(100vh - 70px); }
+.db-inner { max-width: 1440px; margin: 0 auto; }
+.db-inner h1 { font-size: 2rem; font-weight: 900; margin-bottom: 1.5rem; background: linear-gradient(135deg,var(--black),var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.db-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; }
+.db-card { background: var(--white); border-radius: var(--r-md); padding: 1.4rem; box-shadow: 0 4px 14px rgba(0,0,0,.06); border: 1px solid var(--border); }
+.db-card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: .9rem; display: flex; align-items: center; gap: .45rem; }
+.enroll-item { border-left: 3px solid var(--yellow); padding: .8rem .9rem; background: var(--light); border-radius: var(--r-sm); margin-bottom: .8rem; font-size: .84rem; }
+.enroll-item h3 { font-size: .9rem; font-weight: 700; margin-bottom: .25rem; }
+.enroll-item p { color: var(--slate); margin-bottom: .15rem; }
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact-page { padding: 4.5rem 1.25rem; background: var(--white); }
+.contact-inner { max-width: 1200px; margin: 0 auto; }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2.25rem; }
+.c-item { display: flex; gap: .9rem; margin-bottom: 1.4rem; align-items: flex-start; }
+.c-icon { width: 46px; height: 46px; flex-shrink: 0; background: linear-gradient(135deg,var(--yellow),var(--gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--black); }
+.contact-form-wrap { background: var(--light); padding: 1.75rem; border-radius: var(--r-lg); }
+.contact-form-wrap h2 { margin-bottom: 1.1rem; font-size: 1.3rem; font-weight: 800; }
+.contact-form-wrap input, .contact-form-wrap textarea { width: 100%; padding: .75rem .9rem; border: 2px solid var(--border); border-radius: var(--r-sm); font-family: 'Poppins',sans-serif; font-size: .88rem; margin-bottom: .9rem; transition: border-color .25s; }
+.contact-form-wrap input:focus, .contact-form-wrap textarea:focus { outline: none; border-color: var(--yellow); }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer { background: var(--black); color: var(--white); padding: 3rem 1.25rem 1.25rem; }
+.footer-inner { max-width: 1440px; margin: 0 auto; }
+.footer-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem; margin-bottom: 2rem; }
+.f-col h3 { color: var(--yellow); font-size: .95rem; margin-bottom: .9rem; display: flex; align-items: center; gap: .4rem; }
+.f-col p  { color: #bbb; font-size: .82rem; line-height: 1.7; }
+.f-col ul { list-style: none; }
+.f-col ul li { margin-bottom: .55rem; }
+.f-col ul li a { color: #bbb; text-decoration: none; font-size: .82rem; transition: all .22s; display: inline-block; }
+.f-col ul li a:hover { color: var(--yellow); transform: translateX(4px); }
+.social-row { display: flex; gap: .75rem; margin-top: .9rem; }
+.soc { width: 32px; height: 32px; background: rgba(255,255,255,.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--white); text-decoration: none; font-size: .8rem; transition: all .25s; }
+.soc:hover { background: var(--yellow); color: var(--black); transform: translateY(-3px); }
+.footer-btm { border-top: 1px solid rgba(255,255,255,.08); padding-top: 1.25rem; text-align: center; font-size: .78rem; color: #888; }
+.footer-btm a { color: var(--yellow); text-decoration: none; }
+
+/* Success modal */
+.success-modal { display: none; position: fixed; inset: 0; z-index: 4001; background: rgba(0,0,0,.85); align-items: center; justify-content: center; }
+.success-modal.show { display: flex; }
+.success-box { background: var(--white); padding: 2.25rem 1.75rem; border-radius: var(--r-lg); text-align: center; max-width: 390px; width: 92%; animation: modIn .32s; }
+.success-box .ico { font-size: 3.2rem; margin-bottom: .85rem; }
+.success-box h2 { margin-bottom: .4rem; font-size: 1.35rem; }
+.success-box p  { color: var(--slate); margin-bottom: 1.25rem; font-size: .88rem; line-height: 1.6; }
+
+/* ============================================================
+   RESPONSIVE — TABLET  ≤ 900px
+   ============================================================ */
+@media (max-width: 900px) {
+  /* Show hamburger, hide desktop links */
+  .ham-btn { display: flex; }
+  .nav-links { display: none; } /* completely hidden; drawer has own copy */
+
+  /* Hero stacked */
+  .hero { min-height: auto; padding: 3rem 1.25rem 3.5rem; }
+  .hero-inner { grid-template-columns: 1fr; gap: 2rem; text-align: center; }
+  .hero-text p { max-width: 100%; }
+  .hero-btns { justify-content: center; }
+  .hero-img-wrap { height: 300px; margin: 0 auto; max-width: 520px; width: 100%; }
+
+  /* Stats 2-col */
+  .stats-bar-inner { grid-template-columns: repeat(2,1fr); gap: .75rem; }
+
+  /* Placements */
+  .pl-inner { grid-template-columns: 1fr; gap: 2rem; text-align: center; }
+  .pl-text h1 { font-size: 2.2rem; }
+  .pl-badges { justify-content: center; }
+
+  /* Key stats 2-col */
+  .kstats { grid-template-columns: repeat(2,1fr); }
+
+  /* Dashboard 1-col */
+  .db-grid { grid-template-columns: 1fr; }
+
+  /* Contact 1-col */
+  .contact-grid { grid-template-columns: 1fr; }
+
+  /* Footer 2-col */
+  .footer-grid { grid-template-columns: repeat(2,1fr); }
+
+  /* CTA */
+  .cta-banner h2 { font-size: 1.75rem; }
+
+  /* Timeline – vertical line hidden on small */
+  .timeline::before { display: none; }
+  .tl-step { flex-direction: column; gap: .75rem; }
+}
+
+/* ============================================================
+   RESPONSIVE — MOBILE  ≤ 560px
+   ============================================================ */
+@media (max-width: 560px) {
+  /* Navbar logo – hide subtitle on tiny screens */
+  .logo-name small { display: none; }
+  .logo-name { font-size: .95rem; }
+
+  /* Hero */
+  .hero { padding: 2.5rem 1rem 3rem; }
+  .hero-text h1 { font-size: 1.85rem; }
+  .hero-text p  { font-size: .9rem; }
+  .hero-img-wrap { height: 230px; }
+
+  /* Stats – 1-col */
+  .stats-bar-inner { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .stat-cell h3 { font-size: 1.75rem; }
+  .stat-cell p  { font-size: .74rem; }
+
+  /* Section padding */
+  .section { padding: 3rem 1rem; }
+  .sec-head h2 { font-size: 1.7rem; }
+
+  /* Courses – 1-col */
+  .courses-grid { grid-template-columns: 1fr; }
+
+  /* Key stats – 2-col */
+  .kstats { grid-template-columns: repeat(2,1fr); gap: .85rem; }
+  .kstat-num { font-size: 1.75rem; }
+
+  /* Stories – 1-col */
+  .stories-grid { grid-template-columns: 1fr; }
+
+  /* Gallery – 1-col */
+  .gallery-grid { grid-template-columns: 1fr; }
+
+  /* Gallery hero */
+  .gallery-hero h1 { font-size: 2rem; }
+  .gal-stat h3 { font-size: 1.35rem; }
+
+  /* Chart bars */
+  .bar-item { min-width: 55px; }
+
+  /* Footer – 1-col */
+  .footer-grid { grid-template-columns: 1fr; }
+
+  /* CTA */
+  .cta-banner { margin: 0 .75rem 2rem; padding: 2.5rem 1rem; }
+  .cta-banner h2 { font-size: 1.45rem; }
+
+  /* Testimonial buttons – hidden (auto-plays) */
+  .testi-btn { display: none; }
+
+  /* Pl hero */
+  .placement-hero { padding: 3rem 1rem 3.5rem; }
+  .pl-text h1 { font-size: 1.85rem; }
+
+  /* Modal */
+  .modal-box { width: 96%; }
+
+  /* DB grid */
+  .db-grid { grid-template-columns: 1fr; }
+
+  /* Drawer narrower on tiny phones */
+  .mob-drawer { width: 240px; }
+}
+
+@media (max-width: 380px) {
+  .stats-bar-inner { grid-template-columns: 1fr; }
+  .kstats { grid-template-columns: 1fr 1fr; }
+  .hero-btns { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-outline { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-logo">GA</div>
+  <div class="loading-title">Welcome to Grow Up Academy</div>
+  <!-- <div class="loading-sub">Empowering Careers Since 2020</div> -->
+</div>
+
+<!-- ================================================================
+     NAVBAR
+     ================================================================ -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="logo" href="#" onclick="showPage('home');return false">
+      <div class="logo-box">GA</div>
+      <div class="logo-name">Grow Up Academy
+        <!-- <small>Learn. Upskill. Get Placed.</small> -->
+      </div>
+    </a>
+
+    <!-- Desktop links (hidden ≤900px) -->
+    <div class="nav-links" id="desktopNav">
+      <button class="nav-btn active" data-page="home"       onclick="showPage('home')"><i class="fas fa-home"></i> Home</button>
+      <button class="nav-btn"        data-page="courses"    onclick="showPage('courses')"><i class="fas fa-book-open"></i> Courses</button>
+      <button class="nav-btn"        data-page="placements" onclick="showPage('placements')"><i class="fas fa-briefcase"></i> Placements</button>
+      <button class="nav-btn"        data-page="gallery"    onclick="showPage('gallery')"><i class="fas fa-images"></i> Gallery</button>
+      <button class="nav-btn"        data-page="dashboard"  onclick="showPage('dashboard')"><i class="fas fa-user-graduate"></i> Dashboard</button>
+      <button class="nav-btn"        data-page="contact"    onclick="showPage('contact')"><i class="fas fa-envelope"></i> Contact</button>
+    </div>
+
+    <!-- Hamburger (visible ≤900px) -->
+    <button class="ham-btn" id="hamBtn" aria-label="Open menu" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="mob-drawer" id="mobDrawer">
+  <button class="nav-btn active" data-page="home"       onclick="showPage('home')"><i class="fas fa-home"></i> Home</button>
+  <button class="nav-btn"        data-page="courses"    onclick="showPage('courses')"><i class="fas fa-book-open"></i> Courses</button>
+  <button class="nav-btn"        data-page="placements" onclick="showPage('placements')"><i class="fas fa-briefcase"></i> Placements</button>
+  <button class="nav-btn"        data-page="gallery"    onclick="showPage('gallery')"><i class="fas fa-images"></i> Gallery</button>
+  <button class="nav-btn"        data-page="dashboard"  onclick="showPage('dashboard')"><i class="fas fa-user-graduate"></i> Dashboard</button>
+  <button class="nav-btn"        data-page="contact"    onclick="showPage('contact')"><i class="fas fa-envelope"></i> Contact</button>
+</div>
+<div class="nav-scrim" id="navScrim" onclick="closeDrawer()"></div>
+
+<!-- ================================================================
+     HOME PAGE
+     ================================================================ -->
+<div id="home" class="page active">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-eyebrow"><i class="fas fa-star"></i> India's #1 Placement-First Platform</div>
+        <h1>Transform Your <span class="hl">Skills</span>,<br>Transform Your <span class="hl">Future</span></h1>
+        <p>Join 50,000+ students learning from industry experts. 32+ courses with 95% placement success rate.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="showPage('courses')">Explore Courses <i class="fas fa-arrow-right"></i></button>
+          <button class="btn-outline"  onclick="showPage('placements')"><i class="fas fa-chart-bar"></i> View Placements</button>
+        </div>
+      </div>
+      <div class="hero-img-wrap">
+        <div class="hero-slide" id="heroSlide"></div>
+        <div class="hero-pills">
+          <span class="hero-pill">🎓 50K+ Students</span>
+          <span class="hero-pill">⭐ 4.9 Rating</span>
+          <span class="hero-pill">💼 95% Placed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stats-bar-inner">
+      <div class="stat-cell"><h3>50K+</h3><p>Students Enrolled</p></div>
+      <div class="stat-cell"><h3>32+</h3><p>Expert Courses</p></div>
+      <div class="stat-cell"><h3>4.9★</h3><p>Average Rating</p></div>
+      <div class="stat-cell"><h3>95%</h3><p>Placement Rate</p></div>
+    </div>
+  </div>
+
+  <section class="section bg-light">
+    <div class="wrap">
+      <div class="sec-head"><h2>Featured Courses</h2><div class="bar"></div><p>Handpicked top courses to kickstart your learning</p></div>
+      <div class="courses-grid" id="featuredGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================
+     COURSES PAGE
+     ================================================================ -->
+<div id="courses" class="page">
+  <div style="background:linear-gradient(135deg,var(--black),#1a1a2e);color:var(--white);padding:2.75rem 1.25rem">
+    <div class="wrap">
+      <h1 style="font-size:2rem;font-weight:900;display:flex;align-items:center;gap:.7rem"><i class="fas fa-graduation-cap" style="color:var(--yellow)"></i> All Courses</h1>
+      <p style="color:rgba(255,255,255,.7);margin-top:.4rem;font-size:.9rem">32+ expert-led courses for all skill levels</p>
+    </div>
+  </div>
+  <section class="section bg-light">
+    <div class="wrap">
+      <div class="search-row"><div class="search-field"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search courses…" oninput="filterCourses()"></div></div>
+      <div class="chips" id="filterChips"></div>
+      <div class="courses-grid" id="coursesGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================
+     PLACEMENTS PAGE
+     ================================================================ -->
+<div id="placements" class="page">
+  <div class="placement-hero">
+    <canvas class="pcanvas" id="pCanvas"></canvas>
+    <div class="pl-inner">
+      <div class="pl-text">
+        <div class="hero-eyebrow" style="width:fit-content"><i class="fas fa-trophy"></i> #1 Placement Platform</div>
+        <h1>Land Your Dream Job with 100% Placement Assistance</h1>
+        <p>India's most trusted placement-driven platform with 95% success rate and 5000+ alumni hired.</p>
+        <div class="pl-badges">
+          <span class="pl-badge">🏆 5000+ Hired</span>
+          <span class="pl-badge">⭐ 4.9 Rating</span>
+          <span class="pl-badge">🚀 200+ Partners</span>
+        </div>
+        <button class="btn-primary" onclick="gotoStories()">View Success Stories <i class="fas fa-arrow-right"></i></button>
+      </div>
+      <div class="stat-dash">
+        <div class="stat-row"><span>Total Students Placed</span><span class="stat-val" id="totalPlaced">0</span></div>
+        <div class="stat-row"><span>Highest Package</span><span class="stat-val">₹42 LPA</span></div>
+        <div class="stat-row"><span>Average Package</span><span class="stat-val">₹12.5 LPA</span></div>
+        <div class="stat-row"><span>Active Recruiters</span><span class="stat-val" id="activeRec">0</span></div>
+        <div class="stat-row"><span>Live Job Openings</span><span class="stat-val" id="liveJobs">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker-wrap"><div class="ticker">🎉 Priya Sharma → Google | ₹24 LPA &nbsp;&nbsp;&nbsp; 🎉 Rahul Verma → Microsoft | ₹22 LPA &nbsp;&nbsp;&nbsp; 🎉 Anjali Mehta → Amazon | ₹28 LPA &nbsp;&nbsp;&nbsp; 🎉 Kunal Desai → Flipkart | ₹18 LPA &nbsp;&nbsp;&nbsp; 🎉 Neha Gupta → Adobe | ₹26 LPA &nbsp;&nbsp;&nbsp; 🎉 Siddharth Nair → Uber | ₹20 LPA &nbsp;&nbsp;&nbsp; 🎉 Priya Sharma → Google | ₹24 LPA &nbsp;&nbsp;&nbsp; 🎉 Rahul Verma → Microsoft | ₹22 LPA &nbsp;&nbsp;&nbsp;</div></div>
+
+  <section class="section bg-dark">
+    <div class="wrap">
+      <div class="sec-head center"><h2>Top Hiring Partners</h2><div class="bar"></div></div>
+      <div class="co-strip" id="coStrip"></div>
+    </div>
+  </section>
+
+  <section class="section bg-light">
+    <div class="wrap">
+      <div class="sec-head center"><h2>Placement Milestones</h2><div class="bar"></div></div>
+      <div class="kstats" id="kstats"></div>
+    </div>
+  </section>
+
+  <section class="section" id="storiesSec" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+    <div class="wrap">
+      <div class="sec-head center"><h2 style="color:#fff">🌟 Student Success Stories</h2><div class="bar" style="background:rgba(255,255,255,.6)"></div><p style="color:rgba(255,255,255,.82)">Real stories. Real transformations. Real careers.</p></div>
+      <div class="stories-grid" id="storiesGrid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head center"><h2>Your Placement Journey</h2><div class="bar"></div></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <div class="salary-sec">
+    <div class="wrap">
+      <div class="sec-head center"><h2 style="color:#fff">📊 Salary Packages by Role</h2><div class="bar"></div></div>
+      <div class="chart-bars" id="salaryChart"></div>
+    </div>
+  </div>
+
+  <section class="section bg-light">
+    <div class="wrap">
+      <div class="sec-head center"><h2>200+ Active Hiring Partners</h2><div class="bar"></div></div>
+      <div class="partners-grid" id="partnersGrid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head center"><h2>What Our Students Say</h2><div class="bar"></div></div>
+      <div class="testi-slider">
+        <div class="testi-track" id="testiTrack"></div>
+        <button class="testi-btn prev" onclick="prevT()">❮</button>
+        <button class="testi-btn next" onclick="nextT()">❯</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-banner"><h2>Ready to Start Your Placement Journey?</h2><p>Join 5000+ successful students and get placed in top MNCs</p><button class="btn-dark" onclick="showPage('courses')">Enroll Now →</button></div>
+</div>
+
+<!-- ================================================================
+     GALLERY PAGE
+     ================================================================ -->
+<div id="gallery" class="page">
+  <div class="gallery-hero">
+    <h1><i class="fas fa-camera-retro"></i> Our Gallery <i class="fas fa-images"></i></h1>
+    <p>Capturing excellence, innovation, and student success moments</p>
+    <div class="gal-stats">
+      <div class="gal-stat"><h3>850+</h3><p>Events</p></div>
+      <div class="gal-stat"><h3>18K+</h3><p>Photos</p></div>
+      <div class="gal-stat"><h3>75+</h3><p>Workshops</p></div>
+      <div class="gal-stat"><h3>150+</h3><p>Placements</p></div>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap">
+      <div class="gflt-row" id="gfltRow">
+        <button class="gflt-btn active" data-filter="all"><i class="fas fa-th-large"></i> All</button>
+        <button class="gflt-btn" data-filter="events"><i class="fas fa-calendar-alt"></i> Events</button>
+        <button class="gflt-btn" data-filter="workshops"><i class="fas fa-laptop-code"></i> Workshops</button>
+        <button class="gflt-btn" data-filter="achievements"><i class="fas fa-trophy"></i> Achievements</button>
+        <button class="gflt-btn" data-filter="campus"><i class="fas fa-school"></i> Campus</button>
+        <button class="gflt-btn" data-filter="placement"><i class="fas fa-briefcase"></i> Placements</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLB()"><i class="fas fa-times"></i></button>
+  <button class="lb-nav prev" onclick="lbPrev()"><i class="fas fa-chevron-left"></i></button>
+  <img class="lb-img" id="lbImg" src="" alt="">
+  <button class="lb-nav next" onclick="lbNext()"><i class="fas fa-chevron-right"></i></button>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<!-- Enrollment modal -->
+<div class="modal-bg" id="enrollModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      <h2><i class="fas fa-graduation-cap"></i> Enroll Now</h2>
+    </div>
+    <div class="modal-body">
+      <div class="course-sum"><span>📚 Course</span><strong id="modalName">—</strong></div>
+      <form id="enrollForm" onsubmit="submitEnroll(event)">
+        <div class="form-grp"><label>Full Name *</label><input type="text" id="eName" placeholder="Your full name" required></div>
+        <div class="form-grp"><label>Email *</label><input type="email" id="eEmail" placeholder="you@example.com" required></div>
+        <div class="form-grp"><label>Phone *</label><input type="tel" id="ePhone" placeholder="+91 XXXXX XXXXX" required></div>
+        <div class="form-grp"><label>Date of Birth</label><input type="date" id="eDob"></div>
+        <div class="form-grp"><label>Qualification</label><select id="eQual"><option>Bachelor's Degree</option><option>Master's Degree</option><option>Diploma</option><option>12th Pass</option></select></div>
+        <div class="pay-sum">
+          <div class="pay-row"><span>Course Fee:</span><span>₹<span id="mP">0</span></span></div>
+          <div class="pay-row"><span>GST (18%):</span><span>₹<span id="mG">0</span></span></div>
+          <div class="pay-row tot"><span>Total:</span><span>₹<span id="mT">0</span></span></div>
+          <div class="pay-row" style="color:var(--success)"><span>🎉 Advance (25%):</span><span>₹<span id="mA">0</span></span></div>
+        </div>
+        <button type="submit" class="btn-pay"><i class="fas fa-rupee-sign"></i> Pay Advance & Enroll</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     DASHBOARD
+     ================================================================ -->
+<div id="dashboard" class="page">
+  <div class="db-page">
+    <div class="db-inner">
+      <h1><i class="fas fa-user-graduate"></i> My Dashboard</h1>
+      <div class="db-grid">
+        <div class="db-card"><h2><i class="fas fa-book-open" style="color:var(--yellow)"></i> My Courses</h2><div id="dbCourses"><p style="color:var(--slate);text-align:center;padding:2rem">No courses yet. <a href="#" onclick="showPage('courses')" style="color:var(--yellow)">Browse courses →</a></p></div></div>
+        <div class="db-card"><h2><i class="fas fa-credit-card" style="color:var(--yellow)"></i> Payments</h2><div id="dbPay"><p style="color:var(--slate);text-align:center;padding:2rem">No payments yet</p></div></div>
+        <div class="db-card"><h2><i class="fas fa-chart-line" style="color:var(--yellow)"></i> Progress</h2><div id="dbProg"><p style="color:var(--slate);text-align:center;padding:2rem">Start a course to track progress</p></div></div>
+        <div class="db-card"><h2><i class="fas fa-certificate" style="color:var(--yellow)"></i> Certificates</h2><div id="dbCerts"><p style="color:var(--slate);text-align:center;padding:2rem">Complete courses to earn certificates</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     CONTACT
+     ================================================================ -->
+<div id="contact" class="page">
+  <div class="contact-page">
+    <div class="contact-inner">
+      <div class="sec-head"><h2>Get in Touch</h2><div class="bar"></div><p>We'd love to hear from you. We respond within 24 hours.</p></div>
+      <div class="contact-grid">
+        <div>
+          <div class="c-item"><div class="c-icon"><i class="fas fa-phone-alt"></i></div><div><h3 style="font-weight:700;margin-bottom:.3rem">Phone</h3><p style="color:var(--slate);font-size:.88rem">+91 9876543210<br>+91 9876543211</p></div></div>
+          <div class="c-item"><div class="c-icon"><i class="fas fa-envelope"></i></div><div><h3 style="font-weight:700;margin-bottom:.3rem">Email</h3><p style="color:var(--slate);font-size:.88rem">info@growupacademy.com<br>support@growupacademy.com</p></div></div>
+          <div class="c-item"><div class="c-icon"><i class="fas fa-map-marker-alt"></i></div><div><h3 style="font-weight:700;margin-bottom:.3rem">Address</h3><p style="color:var(--slate);font-size:.88rem">123 Tech Park, Electronic City,<br>Bangalore, India – 560100</p></div></div>
+        </div>
+        <div class="contact-form-wrap">
+          <h2><i class="fas fa-paper-plane" style="color:var(--yellow)"></i> Send a Message</h2>
+          <form onsubmit="handleContact(event)">
+            <input type="text" placeholder="Your Name" required>
+            <input type="email" placeholder="Your Email" required>
+            <textarea rows="5" placeholder="Your Message" required style="resize:vertical"></textarea>
+            <button type="submit" class="btn-primary" style="width:100%"><i class="fas fa-paper-plane"></i> Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success modal -->
+<div class="success-modal" id="successModal">
+  <div class="success-box">
+    <div class="ico"><i class="fas fa-check-circle" style="color:var(--success)"></i></div>
+    <h2>Successfully Enrolled!</h2>
+    <p id="successMsg">You have been enrolled.</p>
+    <button class="btn-primary" onclick="closeSuccess()" style="width:100%">Go to Dashboard <i class="fas fa-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- ================================================================
+     FOOTER
+     ================================================================ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="f-col">
+        <h3><i class="fas fa-graduation-cap"></i> Grow Up Academy</h3>
+        <p>India's #1 placement-focused learning platform with 95% success rate. Empowering careers since 2020.</p>
+        <div class="social-row">
+          <a class="soc" href="#"><i class="fab fa-facebook-f"></i></a>
+          <a class="soc" href="#"><i class="fab fa-twitter"></i></a>
+          <a class="soc" href="#"><i class="fab fa-instagram"></i></a>
+          <a class="soc" href="#"><i class="fab fa-linkedin-in"></i></a>
+          <a class="soc" href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+      <div class="f-col">
+        <h3><i class="fas fa-link"></i> Quick Links</h3>
+        <ul>
+          <li><a href="#" onclick="showPage('home');return false">🏠 Home</a></li>
+          <li><a href="#" onclick="showPage('courses');return false">📚 Courses</a></li>
+          <li><a href="#" onclick="showPage('placements');return false">💼 Placements</a></li>
+          <li><a href="#" onclick="showPage('gallery');return false">📸 Gallery</a></li>
+          <li><a href="#" onclick="showPage('dashboard');return false">📊 Dashboard</a></li>
+          <li><a href="#" onclick="showPage('contact');return false">📞 Contact</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h3><i class="fas fa-book"></i> Categories</h3>
+        <ul>
+          <li><a href="#">🌐 Web Development</a></li>
+          <li><a href="#">📊 Data Science</a></li>
+          <li><a href="#">🎨 UI/UX Design</a></li>
+          <li><a href="#">🤖 AI & Machine Learning</a></li>
+          <li><a href="#">📱 Mobile Development</a></li>
+          <li><a href="#">☁️ Cloud Computing</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h3><i class="fas fa-address-card"></i> Contact</h3>
+        <ul>
+          <li><i class="fas fa-map-marker-alt" style="color:var(--yellow)"></i> 123 Tech Park, Electronic City, Bangalore</li>
+          <li><i class="fas fa-phone" style="color:var(--yellow)"></i> +91 9876543210</li>
+          <li><i class="fas fa-envelope" style="color:var(--yellow)"></i> info@growupacademy.com</li>
+          <li><i class="fas fa-envelope" style="color:var(--yellow)"></i> support@growupacademy.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-btm">
+      <p>© 2026 <strong>Grow Up Academy</strong>. All rights reserved. Designed by <a href="https://www.techgajana.org" target="_blank"><strong>TechGajana Pvt. Ltd.</strong></a></p>
+      <p style="margin-top:.3rem;font-size:.72rem">Made with <i class="fas fa-heart" style="color:var(--yellow)"></i> for your success</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ================================================================
+     JAVASCRIPT
+     ================================================================ -->
+<script>
+/* ===== DATA ===== */
+const COURSES=[
+  {id:1,name:'Web Development Bootcamp',cat:'Web Development',price:9999,dur:'12 weeks',seats:30,booked:18,ins:'John Smith',rating:4.8,rev:256,img:'https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=500&h=220&fit=crop'},
+  {id:2,name:'Data Science Masterclass',cat:'Data Science',price:12999,dur:'14 weeks',seats:25,booked:20,ins:'Dr. Emily Chen',rating:4.9,rev:189,img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=500&h=220&fit=crop'},
+  {id:3,name:'UI/UX Design Pro',cat:'Design',price:8999,dur:'10 weeks',seats:22,booked:15,ins:'Sarah Johnson',rating:4.7,rev:234,img:'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=500&h=220&fit=crop'},
+  {id:4,name:'Advanced React & Next.js',cat:'Web Development',price:7999,dur:'8 weeks',seats:20,booked:12,ins:'Mike Brown',rating:4.8,rev:145,img:'https://images.unsplash.com/photo-1633356122544-f134324ef6db?w=500&h=220&fit=crop'},
+  {id:5,name:'Python for AI & ML',cat:'AI & ML',price:14999,dur:'16 weeks',seats:20,booked:10,ins:'Dr. Alan Turing',rating:4.9,rev:312,img:'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=500&h=220&fit=crop'},
+  {id:6,name:'Digital Marketing Mastery',cat:'Marketing',price:6999,dur:'8 weeks',seats:35,booked:28,ins:'Lisa Wong',rating:4.6,rev:198,img:'https://images.unsplash.com/photo-1460925895917-adf4198c838d?w=500&h=220&fit=crop'},
+  {id:7,name:'Flutter Mobile Development',cat:'Mobile Dev',price:10999,dur:'12 weeks',seats:18,booked:11,ins:'Raj Mehta',rating:4.7,rev:167,img:'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=500&h=220&fit=crop'},
+  {id:8,name:'AWS Cloud Practitioner',cat:'Cloud',price:11999,dur:'10 weeks',seats:25,booked:19,ins:'David Clark',rating:4.8,rev:221,img:'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=500&h=220&fit=crop'},
+  {id:9,name:'Cyber Security Fundamentals',cat:'Security',price:13499,dur:'14 weeks',seats:20,booked:14,ins:'Ananya Reddy',rating:4.8,rev:178,img:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=500&h=220&fit=crop'},
+  {id:10,name:'DevOps & CI/CD Pipeline',cat:'DevOps',price:12499,dur:'12 weeks',seats:22,booked:16,ins:'Carlos Ruiz',rating:4.7,rev:142,img:'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=500&h=220&fit=crop'},
+  {id:11,name:'Graphic Design with Adobe',cat:'Design',price:7499,dur:'8 weeks',seats:30,booked:22,ins:'Priya Sharma',rating:4.6,rev:209,img:'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=500&h=220&fit=crop'},
+  {id:12,name:'Blockchain & Web3 Dev',cat:'Web Development',price:15999,dur:'16 weeks',seats:15,booked:9,ins:'Satoshi Lee',rating:4.9,rev:134,img:'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=500&h=220&fit=crop'},
+  {id:13,name:'Business Analytics',cat:'Data Science',price:9499,dur:'10 weeks',seats:28,booked:18,ins:'Dr. Meera Nair',rating:4.7,rev:176,img:'https://images.unsplash.com/photo-1543286386-713bdd548da4?w=500&h=220&fit=crop'},
+  {id:14,name:'Natural Language Processing',cat:'AI & ML',price:13999,dur:'14 weeks',seats:18,booked:11,ins:'Prof. Vikram Roy',rating:4.9,rev:198,img:'https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=500&h=220&fit=crop'},
+  {id:15,name:'iOS Development (Swift)',cat:'Mobile Dev',price:10499,dur:'12 weeks',seats:16,booked:10,ins:'Jake Thompson',rating:4.7,rev:155,img:'https://images.unsplash.com/photo-1607252650355-f7fd0460ccdb?w=500&h=220&fit=crop'},
+  {id:16,name:'SEO & Content Strategy',cat:'Marketing',price:5999,dur:'6 weeks',seats:40,booked:30,ins:'Nina Kapoor',rating:4.5,rev:232,img:'https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?w=500&h=220&fit=crop'},
+  {id:17,name:'Azure Cloud Solutions',cat:'Cloud',price:12999,dur:'12 weeks',seats:20,booked:14,ins:'Maria Silva',rating:4.8,rev:189,img:'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?w=500&h=220&fit=crop'},
+  {id:18,name:'React Native for Beginners',cat:'Mobile Dev',price:8499,dur:'8 weeks',seats:24,booked:16,ins:'Akash Verma',rating:4.6,rev:163,img:'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=500&h=220&fit=crop'},
+  {id:19,name:'Machine Learning A-Z',cat:'AI & ML',price:11999,dur:'14 weeks',seats:22,booked:15,ins:'Dr. Riya Patel',rating:4.9,rev:267,img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&h=220&fit=crop'},
+  {id:20,name:'Full Stack MERN Developer',cat:'Web Development',price:13499,dur:'16 weeks',seats:18,booked:13,ins:'Arjun Singh',rating:4.8,rev:211,img:'https://images.unsplash.com/photo-1547658719-da2b51169166?w=500&h=220&fit=crop'},
+  {id:21,name:'Figma Advanced Prototyping',cat:'Design',price:6499,dur:'6 weeks',seats:25,booked:18,ins:'Zara Khan',rating:4.7,rev:144,img:'https://images.unsplash.com/photo-1609921212029-bb5a28e60960?w=500&h=220&fit=crop'},
+  {id:22,name:'GCP Professional Architect',cat:'Cloud',price:14499,dur:'14 weeks',seats:18,booked:12,ins:'Tom Richards',rating:4.8,rev:167,img:'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=500&h=220&fit=crop'},
+  {id:23,name:'Data Engineering with Spark',cat:'Data Science',price:14999,dur:'16 weeks',seats:16,booked:10,ins:'Dr. Suresh Rao',rating:4.9,rev:143,img:'https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?w=500&h=220&fit=crop'},
+  {id:24,name:'Ethical Hacking & Pen Testing',cat:'Security',price:12999,dur:'14 weeks',seats:20,booked:14,ins:'Kiran Malhotra',rating:4.8,rev:198,img:'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?w=500&h=220&fit=crop'},
+];
+const CATS=['All','Web Development','Data Science','Design','AI & ML','Mobile Dev','Cloud','DevOps','Security','Marketing'];
+const STORIES=[
+  {name:'Priya Sharma',role:'Software Engineer',co:'Google',pkg:'24 LPA',quote:'Placement training was incredible. Got my dream job at Google!',img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=260&fit=crop'},
+  {name:'Rahul Verma',role:'Data Scientist',co:'Microsoft',pkg:'22 LPA',quote:'From zero coding to Microsoft Data Scientist. Outstanding mentorship!',img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=260&fit=crop'},
+  {name:'Anjali Mehta',role:'Product Manager',co:'Amazon',pkg:'28 LPA',quote:'Real-world projects helped me crack Amazon interview rounds.',img:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=260&fit=crop'},
+  {name:'Kunal Desai',role:'Full Stack Dev',co:'Flipkart',pkg:'18 LPA',quote:'Best decision ever. The curriculum is truly industry-ready.',img:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=260&fit=crop'},
+  {name:'Neha Gupta',role:'AI Engineer',co:'Adobe',pkg:'26 LPA',quote:'The AI/ML specialization gave me a real edge over others.',img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=260&fit=crop'},
+  {name:'Siddharth Nair',role:'DevOps Engineer',co:'Uber',pkg:'20 LPA',quote:'Placement cell is super proactive. Got multiple competing offers!',img:'https://images.unsplash.com/photo-1531123414780-fbb6d5bcd8a6?w=400&h=260&fit=crop'},
+];
+const COMPANIES=['Google','Microsoft','Amazon','Flipkart','Adobe','Oracle','IBM','Deloitte','Accenture','Goldman Sachs','Morgan Stanley','Uber','Salesforce','Infosys','TCS','Wipro','Cognizant','Capgemini'];
+const TIMELINE=[
+  {n:'01',t:'Registration & Profile Building',d:'Sign up and build your professional profile with expert guidance.'},
+  {n:'02',t:'Skill Development',d:'Master industry-relevant skills through our comprehensive curriculum.'},
+  {n:'03',t:'Mock Interviews & Assessments',d:'Face real-world scenarios with seasoned industry experts.'},
+  {n:'04',t:'Placement Drive',d:'Get matched with top recruiters and land your dream job.'},
+];
+const SALARY=[{r:'Software Eng',l:18},{r:'Data Scientist',l:22},{r:'Product Mgr',l:28},{r:'AI/ML Eng',l:25},{r:'DevOps',l:20},{r:'Full Stack',l:16}];
+const TESTIS=[
+  {n:'Rajesh Kumar',c:'Full Stack Dev',t:'The placement team supported me throughout. Got placed at Amazon with 18 LPA!',s:'★★★★★'},
+  {n:'Sneha Reddy',c:'Data Science',t:'Best investment in my career. The mock interviews were exactly like real ones.',s:'★★★★★'},
+  {n:'Manish Gupta',c:'AI/ML',t:'From a non-tech background to AI Engineer at Adobe. Thank you Grow Up Academy!',s:'★★★★★'},
+];
+const GALLERY=[
+  {id:1,title:'Annual Tech Fest 2024',cat:'events',desc:'500+ students at coding competition',img:'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&h=400&fit=crop',date:'March 2024'},
+  {id:2,title:'AI Workshop',cat:'workshops',desc:'Hands-on Machine Learning session',img:'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=400&fit=crop',date:'Feb 2024'},
+  {id:3,title:'Graduation Ceremony',cat:'events',desc:'Celebrating 1000+ graduates',img:'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&h=400&fit=crop',date:'Jan 2024'},
+  {id:4,title:'Best EdTech Award',cat:'achievements',desc:'Top Online Learning Platform 2023',img:'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?w=600&h=400&fit=crop',date:'Dec 2023'},
+  {id:5,title:'Modern Library',cat:'campus',desc:'15,000+ books and digital resources',img:'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=600&h=400&fit=crop',date:'2024'},
+  {id:6,title:'Hackathon 2024',cat:'events',desc:'48-hour coding marathon',img:'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=600&h=400&fit=crop',date:'March 2024'},
+  {id:7,title:'Campus Placement Drive',cat:'placement',desc:'Top companies visited campus',img:'https://images.unsplash.com/photo-1521737852567-6949f3f9f2b5?w=600&h=400&fit=crop',date:'April 2024'},
+  {id:8,title:'Design Workshop',cat:'workshops',desc:'UI/UX masterclass with industry experts',img:'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&h=400&fit=crop',date:'March 2024'},
+  {id:9,title:'Student Achievement Wall',cat:'achievements',desc:'Recognizing top performers',img:'https://i.pinimg.com/1200x/9e/90/77/9e907759e5c03bf6e18e706fce46566d.jpg',date:'2024'},
+];
+
+/* ===== STATE ===== */
+let enrollments=JSON.parse(localStorage.getItem('gua_e')||'[]');
+let student=JSON.parse(localStorage.getItem('gua_s')||'null');
+let activeCat='All';
+let selCourse=null;
+let galFilter='all';
+let lbIdx=0, lbImgs=[];
+let tIdx=0;
+let liveJobs=1500;
+
+/* ===== HELPERS ===== */
+const $=id=>document.getElementById(id);
+
+/* ===== INIT ===== */
+window.onload=function(){
+  renderFeatured(); buildChips(); renderCourses();
+  renderGallery(); renderPlacements();
+  slideshow(); updateDashboard(); galFilters();
+  countUp(); particles();
+  setInterval(()=>{ liveJobs+=Math.floor(Math.random()*6)+1; $('liveJobs')&&($('liveJobs').textContent=liveJobs); },4500);
+  setTimeout(()=>{ const l=$('loadingScreen'); if(l){l.classList.add('hide');setTimeout(()=>l.style.display='none',600);} },2400);
+  setInterval(()=>nextT(),5000);
+};
+
+/* ===== NAV DRAWER ===== */
+function toggleDrawer(){
+  const open=$('mobDrawer').classList.toggle('open');
+  $('hamBtn').classList.toggle('open',open);
+  $('navScrim').classList.toggle('show',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+function closeDrawer(){
+  $('mobDrawer').classList.remove('open');
+  $('hamBtn').classList.remove('open');
+  $('navScrim').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+/* ===== PAGE SWITCH ===== */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $(name).classList.add('active');
+  // sync both nav sets
+  document.querySelectorAll('[data-page]').forEach(b=>{
+    b.classList.toggle('active', b.dataset.page===name);
+  });
+  if(name==='dashboard') updateDashboard();
+  window.scrollTo({top:0,behavior:'smooth'});
+  closeDrawer();
+}
+
+/* ===== SLIDESHOW ===== */
+function slideshow(){
+  const imgs=['https://i.pinimg.com/736x/0d/60/c9/0d60c92f4611786bb31c147129d9bbe7.jpg','https://i.pinimg.com/736x/3c/e1/bf/3ce1bf359a7d3b4991d40bb1cc1e03cd.jpg','https://i.pinimg.com/736x/b2/03/1c/b2031c8c39c0e278d2909f375926c756.jpg'];
+  let i=0;
+  const s=$('heroSlide');
+  const next=()=>{ s.style.backgroundImage=`url('${imgs[i%imgs.length]}')`; i++; };
+  next(); setInterval(next,4000);
+}
+
+/* ===== COURSES ===== */
+function starsHTML(r){
+  let h='';
+  for(let i=0;i<Math.floor(r);i++) h+='<i class="fas fa-star" style="color:var(--gold);font-size:.78rem"></i>';
+  if(r%1>=.5) h+='<i class="fas fa-star-half-alt" style="color:var(--gold);font-size:.78rem"></i>';
+  return h;
+}
+function courseCard(c){
+  const pct=Math.round(c.booked/c.seats*100);
+  return `<div class="course-card">
+    <div class="c-thumb">
+      <img src="${c.img}" alt="${c.name}" loading="lazy">
+      <div class="badge-seats">${c.seats-c.booked} seats left</div>
+      <div class="badge-cat">${c.cat}</div>
+    </div>
+    <div class="c-body">
+      <h3>${c.name}</h3>
+      <div class="c-meta"><span><i class="far fa-clock"></i>${c.dur}</span><span><i class="fas fa-user-tie"></i>${c.ins}</span></div>
+      <div class="stars-row">${starsHTML(c.rating)}<span class="rev-cnt">${c.rating} (${c.rev})</span></div>
+      <div class="prog-wrap">
+        <div class="prog-lbl"><span>Seats filled</span><span>${pct}%</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="c-footer">
+        <span class="c-price">₹${c.price.toLocaleString()}</span>
+        <button class="btn-enroll" onclick="openModal(${c.id})"><i class="fas fa-graduation-cap"></i> Enroll</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderFeatured(){ $('featuredGrid').innerHTML=COURSES.slice(0,6).map(courseCard).join(''); }
+function buildChips(){ $('filterChips').innerHTML=CATS.map(c=>`<button class="chip${c==='All'?' active':''}" onclick="setCat('${c}')">${c}</button>`).join(''); }
+function setCat(c){ activeCat=c; document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('active',b.textContent===c)); renderCourses(); }
+function filterCourses(){ renderCourses(); }
+function renderCourses(){
+  const q=($('searchInput')||{}).value?.toLowerCase()||'';
+  const f=COURSES.filter(c=>(activeCat==='All'||c.cat===activeCat)&&c.name.toLowerCase().includes(q));
+  $('coursesGrid').innerHTML=f.length?f.map(courseCard).join(''):'<p style="color:var(--slate);padding:2rem;grid-column:1/-1;text-align:center">No courses match your search.</p>';
+}
+
+/* ===== MODAL ===== */
+function openModal(id){
+  selCourse=COURSES.find(c=>c.id===id); if(!selCourse) return;
+  $('modalName').textContent=selCourse.name;
+  const p=selCourse.price, g=Math.round(p*.18), t=p+g, a=Math.round(t*.25);
+  $('mP').textContent=p.toLocaleString(); $('mG').textContent=g.toLocaleString();
+  $('mT').textContent=t.toLocaleString(); $('mA').textContent=a.toLocaleString();
+  $('enrollModal').classList.add('show'); document.body.style.overflow='hidden';
+}
+function closeModal(){ $('enrollModal').classList.remove('show'); document.body.style.overflow=''; }
+$('enrollModal').addEventListener('click',e=>{ if(e.target===$('enrollModal')) closeModal(); });
+
+function submitEnroll(e){
+  e.preventDefault();
+  const name=$('eName').value.trim(),email=$('eEmail').value.trim(),phone=$('ePhone').value.trim();
+  if(!name||!email||!phone){ alert('Please fill all required fields.'); return; }
+  student={name,email,phone}; localStorage.setItem('gua_s',JSON.stringify(student));
+  const c=selCourse, p=c.price, g=Math.round(p*.18), t=p+g, a=Math.round(t*.25);
+  enrollments.push({id:Date.now(),courseId:c.id,name:c.name,cat:c.cat,ins:c.ins,price:p,gst:g,total:t,advance:a,remaining:t-a,date:new Date().toLocaleDateString(),sName:name,email,phone,progress:0,status:'Active'});
+  localStorage.setItem('gua_e',JSON.stringify(enrollments));
+  closeModal(); $('enrollForm').reset();
+  $('successMsg').innerHTML=`Enrolled in <strong>${c.name}</strong>! Pay ₹${a.toLocaleString()} to start.`;
+  $('successModal').classList.add('show'); document.body.style.overflow='hidden';
+}
+function closeSuccess(){ $('successModal').classList.remove('show'); document.body.style.overflow=''; showPage('dashboard'); }
+
+/* ===== DASHBOARD ===== */
+function updateDashboard(){
+  if(!enrollments.length){
+    $('dbCourses').innerHTML='<p style="color:var(--slate);text-align:center;padding:2rem">No courses yet. <a href="#" onclick="showPage(\'courses\')" style="color:var(--yellow)">Browse →</a></p>';
+    $('dbPay').innerHTML='<p style="color:var(--slate);text-align:center;padding:2rem">No payments yet</p>';
+    $('dbProg').innerHTML='<p style="color:var(--slate);text-align:center;padding:2rem">Enroll in a course first</p>';
+    $('dbCerts').innerHTML='<p style="color:var(--slate);text-align:center;padding:2rem">Complete courses to earn certificates</p>';
+    return;
+  }
+  const si=student?`<div style="background:var(--light);padding:.85rem 1rem;border-radius:var(--r-sm);margin-bottom:1rem;font-size:.82rem"><strong>👤 ${student.name}</strong><br>📧 ${student.email}<br>📞 ${student.phone}</div>`:'';
+  $('dbCourses').innerHTML=si+enrollments.map(e=>`<div class="enroll-item"><h3>${e.name}</h3><p>${e.cat} | ${e.ins}</p><p style="color:var(--slate)">Enrolled: ${e.date} | <span style="color:var(--success)">✓ ${e.status}</span></p><button class="btn-enroll" style="width:100%;margin-top:.5rem" onclick="alert('Course content coming soon!')">Continue Learning</button></div>`).join('');
+  $('dbPay').innerHTML=enrollments.map(e=>`<div class="enroll-item"><h3>${e.name}</h3><p>Total: ₹${e.total.toLocaleString()}</p><p>Paid: ₹${e.advance.toLocaleString()}</p><p style="color:var(--gold)">Due: ₹${e.remaining.toLocaleString()}</p></div>`).join('');
+  $('dbProg').innerHTML=enrollments.map(e=>`<div class="enroll-item"><h3>${e.name}</h3><div class="prog-bar" style="margin:.4rem 0"><div class="prog-fill" style="width:${e.progress}%"></div></div><p style="font-size:.78rem;color:var(--slate)">${e.progress}%</p><button class="btn-enroll" style="width:100%;margin-top:.4rem" onclick="addProg(${e.id})">+10% Progress</button></div>`).join('');
+  $('dbCerts').innerHTML=enrollments.map(e=>`<div class="enroll-item"><h3>${e.name}</h3>${e.progress>=100?'<p style="color:var(--success)">🎓 Certificate Ready!</p>':'<p style="color:var(--slate);font-size:.78rem">'+e.progress+'% complete</p>'}</div>`).join('');
+}
+function addProg(id){
+  const e=enrollments.find(e=>e.id===id);
+  if(e&&e.progress<100){ e.progress=Math.min(e.progress+10,100); localStorage.setItem('gua_e',JSON.stringify(enrollments)); updateDashboard(); }
+}
+
+/* ===== PLACEMENTS ===== */
+function renderPlacements(){
+  $('coStrip').innerHTML=COMPANIES.map(c=>`<div class="co-card"><div class="ico">🏢</div><h4>${c}</h4></div>`).join('');
+  $('kstats').innerHTML=`
+    <div class="kstat-card"><div class="kstat-ico">🎓</div><div class="kstat-num" id="sP">0</div><div class="kstat-lbl">Students Placed</div></div>
+    <div class="kstat-card"><div class="kstat-ico">🏢</div><div class="kstat-num" id="sC">0</div><div class="kstat-lbl">Hiring Partners</div></div>
+    <div class="kstat-card"><div class="kstat-ico">💰</div><div class="kstat-num">₹12.5L</div><div class="kstat-lbl">Average CTC</div></div>
+    <div class="kstat-card"><div class="kstat-ico">⭐</div><div class="kstat-num">4.9</div><div class="kstat-lbl">Student Rating</div></div>`;
+  $('storiesGrid').innerHTML=STORIES.map(s=>`<div class="story-card">
+    <div class="story-img" style="background-image:url('${s.img}')"><div class="story-pkg">💰 ${s.pkg}</div></div>
+    <div class="story-body"><div class="story-name">${s.name}</div><div class="story-role">${s.role} @ ${s.co}</div><div class="story-quote">"${s.quote}"</div></div>
+  </div>`).join('');
+  $('timeline').innerHTML=TIMELINE.map(t=>`<div class="tl-step"><div class="tl-num">${t.n}</div><div class="tl-body"><h3>${t.t}</h3><p>${t.d}</p></div></div>`).join('');
+  const mx=Math.max(...SALARY.map(d=>d.l));
+  $('salaryChart').innerHTML=SALARY.map(d=>`<div class="bar-item"><div class="bar-fill" style="height:${Math.round(d.l/mx*200)}px;width:100%"></div><div class="bar-lbl">${d.r}<br><span class="bar-amt">₹${d.l}L</span></div></div>`).join('');
+  $('partnersGrid').innerHTML=COMPANIES.map(c=>`<div class="partner-card"><div class="p-ico">🏢</div><h4>${c}</h4></div>`).join('');
+  $('testiTrack').innerHTML=TESTIS.map(t=>`<div class="testi-card"><div class="ava">👨‍🎓</div><h3>${t.n}</h3><div class="ct">${t.c}</div><div class="qt">"${t.t}"</div><div class="st">${t.s}</div></div>`).join('');
+}
+function nextT(){ tIdx=(tIdx+1)%TESTIS.length; $('testiTrack').style.transform=`translateX(-${tIdx*100}%)`; }
+function prevT(){ tIdx=(tIdx-1+TESTIS.length)%TESTIS.length; $('testiTrack').style.transform=`translateX(-${tIdx*100}%)`; }
+function gotoStories(){ showPage('placements'); setTimeout(()=>$('storiesSec').scrollIntoView({behavior:'smooth'}),300); }
+
+/* ===== GALLERY ===== */
+function renderGallery(){
+  const f=galFilter==='all'?GALLERY:GALLERY.filter(g=>g.cat===galFilter);
+  lbImgs=f;
+  const ic={events:'fa-calendar-alt',workshops:'fa-laptop-code',achievements:'fa-trophy',campus:'fa-school',placement:'fa-briefcase'};
+  $('galleryGrid').innerHTML=f.map((g,i)=>`<div class="gal-card" onclick="openLB(${i})">
+    <div class="gal-img" style="background-image:url('${g.img}')"></div>
+    <div class="gal-overlay"><h3><i class="fas ${ic[g.cat]||'fa-image'}"></i> ${g.title}</h3><p>${g.desc}</p><small><i class="far fa-calendar-alt"></i> ${g.date}</small></div>
+  </div>`).join('');
+}
+function galFilters(){
+  $('gfltRow').querySelectorAll('.gflt-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      $('gfltRow').querySelectorAll('.gflt-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); galFilter=btn.dataset.filter; renderGallery();
+    });
+  });
+}
+function openLB(i){ lbIdx=i; const g=lbImgs[i]; $('lbImg').src=g.img; $('lbCap').innerHTML=`<strong>${g.title}</strong> — ${g.desc} | ${g.date}`; $('lightbox').classList.add('show'); document.body.style.overflow='hidden'; }
+function closeLB(){ $('lightbox').classList.remove('show'); document.body.style.overflow=''; }
+function lbNext(){ openLB((lbIdx+1)%lbImgs.length); }
+function lbPrev(){ openLB((lbIdx-1+lbImgs.length)%lbImgs.length); }
+
+/* ===== COUNT UP ===== */
+function countUp(){
+  function run(id,target){ let v=0,el=$$(id); if(!el)return; const s=Math.ceil(target/55); const t=setInterval(()=>{ v=Math.min(v+s,target); el.textContent=v.toLocaleString(); if(v>=target)clearInterval(t); },28); }
+  function $$(id){ return document.getElementById(id); }
+  run('totalPlaced',5218); run('sP',5218);
+  run('activeRec',187);   run('sC',187);
+  run('liveJobs',1500);
+}
+
+/* ===== PARTICLES ===== */
+function particles(){
+  const c=$('pCanvas'); if(!c) return;
+  c.width=window.innerWidth; c.height=window.innerHeight;
+  const ctx=c.getContext('2d');
+  const pts=Array.from({length:70},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2+.4,sx:(Math.random()-.5)*.38,sy:(Math.random()-.5)*.38}));
+  function draw(){
+    requestAnimationFrame(draw); ctx.clearRect(0,0,c.width,c.height);
+    pts.forEach(p=>{ p.x+=p.sx; p.y+=p.sy; if(p.x<0)p.x=c.width; if(p.x>c.width)p.x=0; if(p.y<0)p.y=c.height; if(p.y>c.height)p.y=0; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=`rgba(255,215,0,${(Math.random()*.32).toFixed(2)})`; ctx.fill(); });
+  }
+  draw();
+  window.addEventListener('resize',()=>{ c.width=window.innerWidth; c.height=window.innerHeight; });
+}
+
+/* ===== CONTACT ===== */
+function handleContact(e){ e.preventDefault(); alert("✅ Message sent! We'll reply within 24 hours."); e.target.reset(); }
+
+/* ===== KEYBOARD ===== */
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeDrawer(); closeModal(); closeLB(); } });
+</script>
+</body>
+</html>
